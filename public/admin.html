@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Livo Furniture CMS — Admin Dashboard</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <main class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div style="background:#0f1d2f;padding:0.75rem 1rem;border-radius:12px;display:inline-flex;margin-bottom:0.6rem">
+        <img src="/images/livo-logo.webp" alt="Livo Furniture" style="height:44px;width:auto" />
+      </div>
+      <h1>Storefront &amp; Content Manager</h1>
+      <p class="auth-sub">Sign in to manage products, photos, hero banners, orders, custom inquiries &amp; SEO settings.</p>
+
+      <form id="login-form" class="auth-form">
+        <label class="cms-field">
+          <span>Admin Email</span>
+          <input type="email" name="email" value="admin@livofurniture.com" required />
+        </label>
+        <label class="cms-field">
+          <span>Password</span>
+          <input type="password" name="password" value="livo2026" required />
+        </label>
+        <button type="submit" class="cms-btn cms-btn-primary full" id="login-btn">Sign In to CMS</button>
+        <div class="cms-alert error hidden" id="login-error"></div>
+      </form>
+
+      <div class="auth-hint">
+        <strong>Default Demo Login:</strong> <code>admin@livofurniture.com</code> / <code>livo2026</code><br />
+        <span>Change anytime via <code>ADMIN_EMAIL</code> &amp; <code>ADMIN_PASSWORD</code> environment variables.</span>
+      </div>
+      <a href="/" class="back-site-link">← Back to Live Storefront</a>
+    </div>
+  </main>
+
+  <!-- Authenticated CMS Shell -->
+  <div class="cms-shell hidden" id="cms-shell">
+    <aside class="cms-sidebar">
+      <div class="sidebar-brand">
+        <img src="/images/livo-logo.webp" alt="Livo Furniture" style="height:42px;width:auto;margin-bottom:0.25rem" />
+        <small id="storage-badge">Storage: local-json</small>
+      </div>
+
+      <nav class="sidebar-nav" id="cms-nav">
+        <button class="nav-item active" data-tab="overview">Overview</button>
+        <button class="nav-item" data-tab="products">Products (<span id="nav-prod-count">0</span>)</button>
+        <button class="nav-item" data-tab="orders">Orders (<span id="nav-ord-count">0</span>)</button>
+        <button class="nav-item" data-tab="inquiries">Custom Inquiries (<span id="nav-inq-count">0</span>)</button>
+        <button class="nav-item" data-tab="categories">Categories</button>
+        <button class="nav-item" data-tab="hero">Hero Banners</button>
+        <button class="nav-item" data-tab="settings">SEO &amp; Store Info</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="cms-btn cms-btn-ghost full">View Live Website ↗</a>
+        <button class="cms-btn cms-btn-outline full" id="logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="cms-main">
+      <header class="cms-topbar">
+        <div>
+          <h2 id="tab-heading">Dashboard Overview</h2>
+          <p id="tab-subheading">Manage Livo Furniture products, orders, inquiries, and SEO live.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="cms-btn cms-btn-primary" id="quick-add-product">+ Add New Furniture</button>
+        </div>
+      </header>
+
+      <!-- Overview Tab -->
+      <section class="cms-panel" id="panel-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="overview-split">
+          <div class="cms-card">
+            <div class="card-head">
+              <h3>Latest Orders</h3>
+              <button class="link-btn" data-jump="orders">View all →</button>
+            </div>
+            <div id="overview-orders"></div>
+          </div>
+          <div class="cms-card">
+            <div class="card-head">
+              <h3>Latest Custom Inquiries</h3>
+              <button class="link-btn" data-jump="inquiries">View all →</button>
+            </div>
+            <div id="overview-inquiries"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Tab -->
+      <section class="cms-panel hidden" id="panel-products">
+        <div class="cms-card">
+          <div class="card-head wrap">
+            <input type="search" id="cms-product-search" class="cms-search" placeholder="Search products by name, SKU, or room..." />
+            <button class="cms-btn cms-btn-primary" id="add-product-btn">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category / Room</th>
+                  <th>Price (NPR)</th>
+                  <th>Stock</th>
+                  <th>Flags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cms-products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders Tab -->
+      <section class="cms-panel hidden" id="panel-orders">
+        <div class="cms-card">
+          <div class="card-head">
+            <h3>Customer Bag Orders</h3>
+          </div>
+          <div id="cms-orders-list" class="records-stack"></div>
+        </div>
+      </section>
+
+      <!-- Inquiries Tab -->
+      <section class="cms-panel hidden" id="panel-inquiries">
+        <div class="cms-card">
+          <div class="card-head">
+            <h3>Custom Furniture Quotes &amp; Inquiries</h3>
+          </div>
+          <div id="cms-inquiries-list" class="records-stack"></div>
+        </div>
+      </section>
+
+      <!-- Categories Tab -->
+      <section class="cms-panel hidden" id="panel-categories">
+        <div class="two-col">
+          <div class="cms-card">
+            <h3>Active Categories</h3>
+            <div id="cms-categories-list" class="records-stack"></div>
+          </div>
+          <form class="cms-card" id="add-category-form">
+            <h3>Add New Category</h3>
+            <label class="cms-field">
+              <span>Category Name *</span>
+              <input type="text" name="name" required placeholder="e.g. Coffee Tables" />
+            </label>
+            <label class="cms-field">
+              <span>Slug (optional)</span>
+              <input type="text" name="slug" placeholder="coffee-tables" />
+            </label>
+            <label class="cms-field">
+              <span>Description</span>
+              <textarea name="description" rows="2" placeholder="Handcrafted teakwood center &amp; accent tables"></textarea>
+            </label>
+            <label class="cms-field">
+              <span>Cover Image URL</span>
+              <input type="text" name="image" value="/images/livo-logo.webp" />
+            </label>
+            <button type="submit" class="cms-btn cms-btn-primary full">Save Category</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Hero Banners Tab -->
+      <section class="cms-panel hidden" id="panel-hero">
+        <div class="cms-card">
+          <div class="card-head">
+            <h3>Homepage Hero Carousel Slides</h3>
+            <button class="cms-btn cms-btn-primary" id="save-hero-btn">Save Hero Changes</button>
+          </div>
+          <div id="cms-hero-editor" class="records-stack"></div>
+        </div>
+      </section>
+
+      <!-- SEO & Settings Tab -->
+      <section class="cms-panel hidden" id="panel-settings">
+        <form class="cms-card" id="settings-form">
+          <div class="card-head">
+            <h3>Storefront Details, Contact &amp; SEO Metadata</h3>
+            <button type="submit" class="cms-btn cms-btn-primary">Save Settings</button>
+          </div>
+          <div class="form-2">
+            <label class="cms-field"><span>Brand Name</span><input name="brandName" /></label>
+            <label class="cms-field"><span>Tagline</span><input name="tagline" /></label>
+          </div>
+          <label class="cms-field"><span>Top Announcement Bar</span><input name="announcement" /></label>
+          <div class="form-2">
+            <label class="cms-field"><span>Showroom Phone</span><input name="phone" /></label>
+            <label class="cms-field"><span>WhatsApp Number (digits, e.g. 9779855079612)</span><input name="whatsapp" /></label>
+          </div>
+          <div class="form-2">
+            <label class="cms-field"><span>Email</span><input name="email" /></label>
+            <label class="cms-field"><span>Opening Hours</span><input name="hours" /></label>
+          </div>
+          <div class="form-2">
+            <label class="cms-field"><span>Showroom Address</span><input name="address" /></label>
+            <label class="cms-field"><span>Landmark Note</span><input name="landmark" /></label>
+          </div>
+          <div class="form-2">
+            <label class="cms-field"><span>Facebook URL</span><input name="facebookUrl" /></label>
+            <label class="cms-field"><span>Canonical Site URL</span><input name="siteUrl" /></label>
+          </div>
+          <hr class="divider" />
+          <h4 style="margin:0 0 0.75rem;color:var(--navy)">Search Engine Optimization (SEO)</h4>
+          <label class="cms-field"><span>Homepage SEO Title (&lt;title&gt;)</span><input name="seoTitle" /></label>
+          <label class="cms-field"><span>Homepage Meta Description</span><textarea name="seoDescription" rows="3"></textarea></label>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="cms-modal-backdrop hidden" id="prod-modal-backdrop"></div>
+  <div class="cms-modal hidden" id="prod-modal" role="dialog" aria-modal="true">
+    <div class="card-head">
+      <h3 id="prod-modal-title">Add New Furniture Piece</h3>
+      <button class="close-x" id="close-prod-modal">&times;</button>
+    </div>
+    <form id="product-form" class="prod-form">
+      <input type="hidden" name="id" />
+      <div class="form-2">
+        <label class="cms-field"><span>Product Name *</span><input name="name" required placeholder="e.g. Royal Teak 6-Seater Sofa" /></label>
+        <label class="cms-field"><span>SKU Code</span><input name="sku" placeholder="LV-SF-701" /></label>
+      </div>
+      <div class="form-3">
+        <label class="cms-field"><span>Category</span><select name="category" id="prod-category-select"></select></label>
+        <label class="cms-field">
+          <span>Room</span>
+          <select name="room">
+            <option>Living Room</option>
+            <option>Bedroom</option>
+            <option>Dining Room</option>
+            <option>Home Office</option>
+            <option>Modular Kitchen</option>
+          </select>
+        </label>
+        <label class="cms-field"><span>Badge (optional)</span><input name="badge" placeholder="Bestseller / Save 20%" /></label>
+      </div>
+      <div class="form-3">
+        <label class="cms-field"><span>Original MRP (Rs.) *</span><input type="number" name="originalPrice" id="prod-mrp-input" required min="0" /></label>
+        <label class="cms-field"><span>10% OFF Price (Rs.) *</span><input type="number" name="price" id="prod-price-input" required min="0" /></label>
+        <label class="cms-field"><span>Stock Quantity</span><input type="number" name="stockCount" value="8" min="0" /></label>
+      </div>
+      <div class="upload-box">
+        <img id="prod-image-preview" src="/images/livo-logo.webp" alt="Preview" />
+        <div style="flex:1">
+          <label class="cms-field" style="margin-bottom:0.5rem">
+            <span>Photo URL or Upload New Image</span>
+            <input name="image" id="prod-image-url" value="/images/livo-logo.webp" />
+          </label>
+          <input type="file" id="prod-image-file" accept="image/png,image/jpeg,image/webp" />
+          <small id="upload-status" style="color:var(--muted);display:block;margin-top:4px">Upload a realistic furniture photo (JPG/PNG/WebP up to 4MB)</small>
+        </div>
+      </div>
+      <label class="cms-field"><span>Short Card Summary</span><input name="shortDescription" placeholder="One-line highlight shown on catalog cards" /></label>
+      <label class="cms-field"><span>Full Product Description (SEO)</span><textarea name="description" rows="3"></textarea></label>
+      <div class="form-2">
+        <label class="cms-field"><span>Dimensions</span><input name="dimensions" placeholder='e.g. 84" W × 36" D × 32" H' /></label>
+        <label class="cms-field"><span>Materials (comma-separated)</span><input name="materials" placeholder="Solid Teakwood, Velvet Fabric" /></label>
+      </div>
+      <div class="form-2">
+        <label class="cms-field"><span>Warranty</span><input name="warranty" value="5-Year Structural Timber Warranty" /></label>
+        <label class="cms-field"><span>Delivery Lead Time</span><input name="leadTime" value="3–7 days delivery" /></label>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" name="inStock" checked /> In Stock</label>
+        <label><input type="checkbox" name="featured" checked /> Featured on Homepage</label>
+        <label><input type="checkbox" name="trending" /> Trending</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cms-btn cms-btn-outline" id="cancel-prod-modal">Cancel</button>
+        <button type="submit" class="cms-btn cms-btn-primary" id="save-prod-btn">Save Product to Database</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="cms-toast hidden" id="cms-toast"></div>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

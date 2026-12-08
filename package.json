@@ -1,0 +1,13 @@
+{
+  "name": "livo-furniture-cms",
+  "version": "1.0.0",
+  "description": "Livo Furniture Nepal — Mobile-first SEO luxury furniture storefront with 3D Viewer, Backend API, and Admin CMS, ready for Vercel + GitHub.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

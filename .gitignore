@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.env
+.env.*
+data/db.json
+catalogues/
+public/uploads/*
+!public/uploads/.gitkeep
+*.log

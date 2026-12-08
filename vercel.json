@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{src/**,public/index.html}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index.mjs?__path=/api/:path*" },
+    { "source": "/sitemap.xml", "destination": "/api/index.mjs?__path=/sitemap.xml" },
+    { "source": "/robots.txt", "destination": "/api/index.mjs?__path=/robots.txt" },
+    { "source": "/product/:slug", "destination": "/api/index.mjs?__path=/product/:slug" },
+    { "source": "/category/:slug", "destination": "/api/index.mjs?__path=/category/:slug" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/admin/:path*", "destination": "/admin.html" },
+    { "source": "/", "destination": "/api/index.mjs?__path=/" }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
